@@ -18,7 +18,7 @@ from content.weather import create_weather_provider, WeatherData
 from content.weather_icons import get_weather_icon
 from content.background import BackgroundManager, DynamicBackground
 from content.wifi import WifiMonitor, get_wifi_icon
-from scheduler import Scheduler
+from scheduler import Scheduler, brightness_for_hour
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message)s")
 logging.getLogger("bleak").setLevel(logging.WARNING)
@@ -65,7 +65,8 @@ async def main():
         reconnect_interval=config["ble"].get("reconnect_interval_sec", 10),
     ) as sender:
         await asyncio.sleep(1)
-        brightness = config["display"].get("brightness", 50)
+        brightness_hour = datetime.now().hour
+        brightness = brightness_for_hour(config["display"], brightness_hour)
         await sender.set_brightness(brightness)
 
         logging.info("디스플레이 시작 (밝기: %d)", brightness)
@@ -85,6 +86,13 @@ async def main():
             now = datetime.now()
             cur_second = now.second
             show_colon = cur_second % 2 == 0
+
+            # 밝기 조정 (매시 정각에 1회)
+            if now.hour != brightness_hour:
+                brightness_hour = now.hour
+                brightness = brightness_for_hour(config["display"], brightness_hour)
+                await sender.set_brightness(brightness)
+                logging.info("밝기 변경: %d (%d시)", brightness, brightness_hour)
 
             # 날씨 갱신 체크 (30분 간격)
             if scheduler.should_update_weather():

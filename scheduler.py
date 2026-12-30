@@ -3,6 +3,21 @@
 import time
 
 
+# 시간표 밝기 하한선 — 이보다 낮은 값은 이 값으로 올린다
+MIN_BRIGHTNESS = 5
+
+
+def brightness_for_hour(display_config: dict, hour: int) -> int:
+    """해당 시(0~23)의 밝기를 반환한다.
+
+    brightness_by_hour(24개 값)가 없거나 형식이 틀리면 고정 밝기(brightness)를 쓴다.
+    """
+    table = display_config.get("brightness_by_hour")
+    if isinstance(table, list) and len(table) == 24:
+        return max(MIN_BRIGHTNESS, min(100, int(table[hour])))
+    return display_config.get("brightness", 50)
+
+
 class Scheduler:
     """주기적 갱신 타이밍을 관리한다."""
 
