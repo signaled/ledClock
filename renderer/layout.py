@@ -13,6 +13,7 @@ class Layout:
                 date: Image.Image, weather_icon: Image.Image,
                 temp: Image.Image,
                 wifi: Image.Image | None = None,
+                ble: Image.Image | None = None,
                 ) -> list[tuple[Image.Image, tuple[int, int]]]:
         """각 콘텐츠의 (이미지, (x, y)) 리스트를 반환한다."""
         overlays = []
@@ -29,8 +30,15 @@ class Layout:
         overlays.append((date, (date_x, 18)))
 
         # Wi-Fi 상태: 왼쪽 하단 (상태를 모르면 생략)
+        status_y = SCREEN_H - 1
         if wifi is not None:
-            overlays.append((wifi, (2, SCREEN_H - wifi.height - 1)))
+            status_y -= wifi.height
+            overlays.append((wifi, (2, status_y)))
+            status_y -= 1
+
+        # BLE 신호: Wi-Fi 아이콘 바로 위 (신호를 모르면 생략)
+        if ble is not None:
+            overlays.append((ble, (2, status_y - ble.height)))
 
         # 날씨 아이콘: 오른쪽 하단
         icon_x = SCREEN_W - weather_icon.width + 2

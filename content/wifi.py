@@ -121,15 +121,24 @@ def get_wifi_icon(status: WifiStatus | None) -> Image.Image | None:
     return _icon_cache[status]
 
 
-def _render_icon(status: WifiStatus) -> Image.Image:
-    img = Image.new("RGBA", (len(_ICON_ROWS[0]), len(_ICON_ROWS)), (0, 0, 0, 0))
-    for y, row in enumerate(_ICON_ROWS):
+def render_level_icon(rows: list[str], level: int, color_on: tuple,
+                      x_pixels: list[tuple[int, int]] | None = None) -> Image.Image:
+    """단계별 픽셀 아이콘을 그린다. rows의 숫자가 level 이하면 켜고, 아니면 회색.
+
+    x_pixels를 주면 끊김 표시(빨간 X)를 덧그린다.
+    """
+    img = Image.new("RGBA", (len(rows[0]), len(rows)), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch == ".":
                 continue
-            lit = status.connected and int(ch) <= status.level
-            img.putpixel((x, y), _COLOR_ON if lit else _COLOR_OFF)
-    if not status.connected:
-        for xy in _X_PIXELS:
-            img.putpixel(xy, _COLOR_X)
+            img.putpixel((x, y), color_on if int(ch) <= level else _COLOR_OFF)
+    for xy in x_pixels or []:
+        img.putpixel(xy, _COLOR_X)
     return _add_shadow(img)
+
+
+def _render_icon(status: WifiStatus) -> Image.Image:
+    if not status.connected:
+        return render_level_icon(_ICON_ROWS, 0, _COLOR_ON, _X_PIXELS)
+    return render_level_icon(_ICON_ROWS, status.level, _COLOR_ON)

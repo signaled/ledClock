@@ -18,6 +18,7 @@ from content.weather import create_weather_provider, WeatherData
 from content.weather_icons import get_weather_icon
 from content.background import BackgroundManager, DynamicBackground
 from content.wifi import WifiMonitor, get_wifi_icon
+from content.ble_signal import BleSignalMonitor, get_ble_icon
 from scheduler import Scheduler, brightness_for_hour
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message)s")
@@ -64,6 +65,7 @@ async def main():
         devices[0].address,
         reconnect_interval=config["ble"].get("reconnect_interval_sec", 10),
     ) as sender:
+        ble_mon = BleSignalMonitor(devices[0].address)
         await asyncio.sleep(1)
         brightness_hour = datetime.now().hour
         brightness = brightness_for_hour(config["display"], brightness_hour)
@@ -139,6 +141,7 @@ async def main():
                 weather_icon=cached_icon,
                 temp=cached_temp_img,
                 wifi=get_wifi_icon(wifi_mon.get_status()),
+                ble=get_ble_icon(ble_mon.get_level()),
             )
 
             # 합성 및 전송
