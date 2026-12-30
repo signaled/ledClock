@@ -12,6 +12,7 @@ class Layout:
     def compose(self, background: Image.Image, ampm: Image.Image, time: Image.Image,
                 date: Image.Image, weather_icon: Image.Image,
                 temp: Image.Image,
+                wifi: Image.Image | None = None,
                 ) -> list[tuple[Image.Image, tuple[int, int]]]:
         """각 콘텐츠의 (이미지, (x, y)) 리스트를 반환한다."""
         overlays = []
@@ -26,6 +27,10 @@ class Layout:
         # 날짜: 오른쪽 정렬
         date_x = SCREEN_W - date.width - 1
         overlays.append((date, (date_x, 18)))
+
+        # Wi-Fi 상태: 왼쪽 하단 (상태를 모르면 생략)
+        if wifi is not None:
+            overlays.append((wifi, (2, SCREEN_H - wifi.height - 1)))
 
         # 날씨 아이콘: 오른쪽 하단
         icon_x = SCREEN_W - weather_icon.width + 2

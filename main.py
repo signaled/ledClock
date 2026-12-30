@@ -17,6 +17,7 @@ from content.clock import ClockContent
 from content.weather import create_weather_provider, WeatherData
 from content.weather_icons import get_weather_icon
 from content.background import BackgroundManager, DynamicBackground
+from content.wifi import WifiMonitor, get_wifi_icon
 from scheduler import Scheduler
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message)s")
@@ -34,6 +35,7 @@ async def main():
         brightness=1.0,
     )
     dynamic_bg = DynamicBackground()
+    wifi_mon = WifiMonitor()
     compositor = LayerCompositor()
     layout = Layout()
     scheduler = Scheduler(
@@ -128,6 +130,7 @@ async def main():
                 date=cached_date_img,
                 weather_icon=cached_icon,
                 temp=cached_temp_img,
+                wifi=get_wifi_icon(wifi_mon.get_status()),
             )
 
             # 합성 및 전송
